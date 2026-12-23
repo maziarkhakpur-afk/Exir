@@ -1,44 +1,52 @@
 const state = {
   url: localStorage.getItem('exir_url') || '',
   pin: localStorage.getItem('exir_pin') || '',
-  topics: [],
-  sources: [],
-  outputs: [],
+  topics: [], sources: [], outputs: [],
   selectedSourceIds: new Set(),
-  currentMarkdown: '',
-  currentMeta: null,
+  currentMarkdown: '', currentMeta: null,
   currentTheme: 'theme-exir'
 };
 
-// نمایش و مخفی کردن لودر ۳ بعدی
 function showLoader(title, sub) {
   document.getElementById('loader-title').textContent = title || 'اکسیر در حال پردازش است...';
   document.getElementById('loader-sub').textContent = sub || 'لطفاً چند لحظه صبر کنید';
   document.getElementById('loader').classList.add('show');
 }
-function hideLoader() {
-  document.getElementById('loader').classList.remove('show');
+function hideLoader() { document.getElementById('loader').classList.remove('show'); }
+
+function setConnStatus(online) {
+  const dot = document.getElementById('connDot');
+  const lbl = document.getElementById('connLabel');
+  dot.className = 'status-dot ' + (online ? 'online' : 'offline');
+  lbl.textContent = online ? 'متصل به سرور' : 'قطع (تنظیمات)';
 }
 
-// ارتباط با Google Apps Script (بدون خطای CORS)
+// ارتباط اصلاح‌شده با Google Apps Script
 async function apiCall(payload) {
   if (!state.url || !state.pin) {
     document.getElementById('settingsModal').classList.add('show');
-    throw new Error('ابتدا تنظیمات اتصال را وارد کنید.');
+    throw new Error('ابتدا آدرس سرور و رمز ورود را وارد کنید.');
   }
   const res = await fetch(state.url, {
     method: 'POST',
+    redirect: 'follow',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify({ ...payload, pin: state.pin })
   });
-  const data = await res.json();
+  const text = await res.text();
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch (e) {
+    throw new Error('پاسخ نامعتبر از سرور. مطمئن شوید در Deploy گزینه Who has access روی Anyone باشد.');
+  }
   if (data.status !== 'ok') throw new Error(data.message || 'خطای سرور');
   return data;
 }
 
-// بارگذاری اولیه اطلاعات
 async function loadInitData() {
   if (!state.url || !state.pin) {
+    setConnStatus(false);
     document.getElementById('settingsModal').classList.add('show');
     return;
   }
@@ -48,20 +56,23 @@ async function loadInitData() {
     state.topics = data.topics || [];
     state.sources = data.sources || [];
     state.outputs = data.outputs || [];
+    setConnStatus(true);
     renderAll();
   } catch (e) {
-    alert('خطا در اتصال: ' + e.message);
+    setConnStatus(false);
+    document.getElementById('conn-msg').innerHTML = `<span style="color:#E11D48;">❌ ${e.message}</span>`;
+    document.getElementById('settingsModal').classList.add('show');
   } finally {
     hideLoader();
   }
 }
 
 function renderAll() {
-  // پر کردن پیشنهاد خودکار مباحث
-  const dl = document.getElementById('topics-datalist');
-  dl.innerHTML = state.topics.map(t => `<option value="${t.name}">`).join('');
+  document.getElementById('stat-sources').textContent = state.sources.length;
+  document.getElementById('stat-outputs').textContent = state.outputs.length;
 
-  // لیست انتخاب منابع در میز کار
+  document.getElementById('topics-datalist').innerHTML = state.topics.map(t => `<option value="${t.name}">`).join('');
+
   const sel = document.getElementById('source-selector-list');
   sel.innerHTML = state.sources.length
     ? state.sources.map(s => `
@@ -69,9 +80,8 @@ function renderAll() {
               onclick="toggleSource('${s.extractedDocId}', this)">
           ${s.title} (${s.grade})
         </span>`).join('')
-    : '<span style="color:var(--muted);font-size:0.88rem;">هنوز منبعی ثبت نشده (تولید بر اساس کتاب درسی انجام می‌شود)</span>';
+    : '<span style="color:var(--muted);font-size:0.86rem;">هنوز منبعی ثبت نشده (تولید بر اساس کتاب درسی رسمی انجام می‌شود)</span>';
 
-  // کارت‌های کتابخانه
   document.getElementById('library-items').innerHTML = state.sources.map(s => `
     <div class="item-card">
       <div>
@@ -83,7 +93,7 @@ function renderAll() {
         </div>
       </div>
     </div>
-  `).join('') || '<p style="color:var(--muted)">کتابخانه خالی است.</p>';
+  `).join('') || '<p style="color:var(--muted)">کتابخانه هنوز خالی است.</p>';
 
   renderArchive();
 }
@@ -117,14 +127,13 @@ function renderArchive() {
           <span class="tag">${o.difficulty}</span>
         </div>
       </div>
-      <a href="${o.pdfUrl}" target="_blank" class="btn btn-primary" style="justify-content:center;text-decoration:none;font-size:0.88rem;">
+      <a href="${o.pdfUrl}" target="_blank" class="btn btn-primary" style="text-decoration:none;font-size:0.88rem;padding:9px;">
         مشاهده و دانلود PDF
       </a>
     </div>
-  `).join('') || '<p style="color:var(--muted)">موردی پیدا نشد.</p>';
+  `).join('') || '<p style="color:var(--muted)">موردی در آرشیو پیدا نشد.</p>';
 }
 
-// تبدیل فایل آپلودی به Base64
 function fileToBase64(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -134,7 +143,11 @@ function fileToBase64(file) {
   });
 }
 
-// آپلود منبع به کتابخانه
+document.getElementById('src-file').onchange = (e) => {
+  const f = e.target.files[0];
+  document.getElementById('upload-file-label').textContent = f ? `فایل انتخاب شد: ${f.name}` : 'برای انتخاب عکس جزوه یا PDF کلیک کنید';
+};
+
 document.getElementById('uploadSourceBtn').onclick = async () => {
   const title = document.getElementById('src-title').value.trim();
   const grade = document.getElementById('src-grade').value;
@@ -143,7 +156,7 @@ document.getElementById('uploadSourceBtn').onclick = async () => {
   const rawText = document.getElementById('src-raw-text').value.trim();
   const fileInput = document.getElementById('src-file');
 
-  if (!title || !topic) return alert('عنوان و مبحث را وارد کنید.');
+  if (!title || !topic) return alert('لطفاً عنوان و نام مبحث را وارد کنید.');
 
   showLoader('ایجنت خوانش در حال تحلیل منبع...', 'استخراج متن و معادلات شیمیایی با حفظ جهت فلش‌ها');
   try {
@@ -155,15 +168,14 @@ document.getElementById('uploadSourceBtn').onclick = async () => {
       fileName = f.name;
     }
     await apiCall({
-      action: 'uploadSource',
-      title, grade, topic, sourceType, rawText,
-      base64Data, mimeType, fileName,
-      tags: [grade, topic, sourceType]
+      action: 'uploadSource', title, grade, topic, sourceType, rawText,
+      base64Data, mimeType, fileName, tags: [grade, topic, sourceType]
     });
     alert('✅ منبع با موفقیت خوانش و در کتابخانه ذخیره شد!');
     document.getElementById('src-title').value = '';
     document.getElementById('src-raw-text').value = '';
     fileInput.value = '';
+    document.getElementById('upload-file-label').textContent = 'برای انتخاب عکس جزوه یا PDF کلیک کنید';
     await loadInitData();
   } catch (e) {
     alert('خطا: ' + e.message);
@@ -172,7 +184,6 @@ document.getElementById('uploadSourceBtn').onclick = async () => {
   }
 };
 
-// تولید پیش‌نمایش
 document.getElementById('generatePreviewBtn').onclick = async () => {
   const grade = document.querySelector('#gen-grade-chips .selected').dataset.val;
   const outputType = document.querySelector('#gen-type-chips .selected').dataset.val;
@@ -186,8 +197,7 @@ document.getElementById('generatePreviewBtn').onclick = async () => {
   showLoader('ایجنت تخصصی در حال نگارش است...', 'بررسی منابع انتخابی و تنظیم فرمول‌های شیمی');
   try {
     const res = await apiCall({
-      action: 'generatePreview',
-      grade, outputType, topic, difficulty, customNotes,
+      action: 'generatePreview', grade, outputType, topic, difficulty, customNotes,
       sourceDocIds: Array.from(state.selectedSourceIds)
     });
 
@@ -199,17 +209,12 @@ document.getElementById('generatePreviewBtn').onclick = async () => {
     const bodyEl = document.getElementById('pdf-body-content');
     bodyEl.innerHTML = marked.parse(res.markdownContent);
 
-    // رندر دقیق فرمول‌های شیمی با KaTeX + mhchem
     if (window.renderMathInElement) {
       renderMathInElement(bodyEl, {
-        delimiters: [
-          { left: '$$', right: '$$', display: true },
-          { left: '$', right: '$', display: false }
-        ],
+        delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }],
         throwOnError: false
       });
     }
-
     document.getElementById('previewModal').classList.add('show');
   } catch (e) {
     alert('خطا در تولید محتوا: ' + e.message);
@@ -218,14 +223,12 @@ document.getElementById('generatePreviewBtn').onclick = async () => {
   }
 };
 
-// تایید، ساخت PDF فوری با B Nazanin و ذخیره در درایو + پشتیبان Docs
 document.getElementById('confirmSavePdfBtn').onclick = async () => {
   showLoader('در حال ساخت PDF و ذخیره در پوشه پایه...', 'ذخیره نسخه پشتیبان Docs در پس‌زمینه');
   try {
     const el = document.getElementById('pdf-preview-sheet');
     const pdfDataUri = await html2pdf().set({
-      margin: 10,
-      filename: state.currentMeta.title + '.pdf',
+      margin: 10, filename: state.currentMeta.title + '.pdf',
       image: { type: 'jpeg', quality: 0.98 },
       html2canvas: { scale: 2, useCORS: true },
       jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
@@ -233,11 +236,8 @@ document.getElementById('confirmSavePdfBtn').onclick = async () => {
 
     const base64Pdf = pdfDataUri.split(',')[1];
     const res = await apiCall({
-      action: 'confirmAndSave',
-      ...state.currentMeta,
-      templateName: state.currentTheme,
-      markdownContent: state.currentMarkdown,
-      base64Pdf,
+      action: 'confirmAndSave', ...state.currentMeta,
+      templateName: state.currentTheme, markdownContent: state.currentMarkdown, base64Pdf,
       tags: [state.currentMeta.grade, state.currentMeta.topic, state.currentMeta.outputType, state.currentMeta.difficulty]
     });
 
@@ -251,19 +251,20 @@ document.getElementById('confirmSavePdfBtn').onclick = async () => {
   }
 };
 
-// مدیریت تب‌ها، چیپ‌ها و مودال‌ها
-document.querySelectorAll('.tab-btn').forEach(btn => {
-  btn.onclick = () => {
-    document.querySelectorAll('.tab-btn, .tab-panel').forEach(el => el.classList.remove('active'));
-    btn.classList.add('active');
-    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
-  };
+// سوییچ تب‌ها (هم دسکتاپ هم موبایل)
+function switchTab(tabName) {
+  document.querySelectorAll('.tab-btn, .m-nav-btn, .tab-panel').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll(`[data-tab="${tabName}"]`).forEach(el => el.classList.add('active'));
+  document.getElementById('tab-' + tabName).classList.add('active');
+}
+document.querySelectorAll('.tab-btn, .m-nav-btn').forEach(btn => {
+  btn.onclick = () => switchTab(btn.dataset.tab);
 });
 
-document.querySelectorAll('#gen-grade-chips .chip, #gen-type-chips .chip').forEach(chip => {
-  chip.onclick = () => {
-    chip.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
-    chip.classList.add('selected');
+document.querySelectorAll('#gen-grade-chips .select-card, #gen-type-chips .agent-card').forEach(card => {
+  card.onclick = () => {
+    card.parentElement.querySelectorAll('.selected').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
   };
 });
 
@@ -280,15 +281,16 @@ document.getElementById('closePreviewBtn').onclick = () => document.getElementBy
 document.getElementById('openSettingsBtn').onclick = () => {
   document.getElementById('cfg-url').value = state.url;
   document.getElementById('cfg-pin').value = state.pin;
+  document.getElementById('conn-msg').innerHTML = '';
   document.getElementById('settingsModal').classList.add('show');
 };
-document.getElementById('saveSettingsBtn').onclick = () => {
+document.getElementById('saveSettingsBtn').onclick = async () => {
   state.url = document.getElementById('cfg-url').value.trim();
   state.pin = document.getElementById('cfg-pin').value.trim();
   localStorage.setItem('exir_url', state.url);
   localStorage.setItem('exir_pin', state.pin);
   document.getElementById('settingsModal').classList.remove('show');
-  loadInitData();
+  await loadInitData();
 };
 document.getElementById('archive-search').oninput = renderArchive;
 document.getElementById('archive-grade-filter').onchange = renderArchive;

@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>اکسیر | دستیار هوشمند شیمی دبیرستان</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="assets/logo.png" />
@@ -22,48 +22,104 @@
 
 <header>
   <div class="brand">
-    <img src="assets/logo.png" alt="اکسیر" onerror="this.style.display='none'" />
+    <div class="brand-logo-wrap">
+      <img src="assets/logo.png" alt="اکسیر" onerror="this.style.display='none'" />
+    </div>
     <div>
       <h1>اکسیر (Exir)</h1>
-      <span>دستیار هوشمند شیمی دبیرستان و کنکور</span>
+      <span>دستیار هوشمند شیمی دبیرستان</span>
     </div>
   </div>
-  <nav class="tabs">
-    <button class="tab-btn active" data-tab="workspace">میز کار تولید</button>
-    <button class="tab-btn" data-tab="library">کتابخانه من</button>
-    <button class="tab-btn" data-tab="archive">آرشیو PDF</button>
+
+  <nav class="desktop-tabs">
+    <button class="tab-btn active" data-tab="workspace">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg>
+      میز کار تولید
+    </button>
+    <button class="tab-btn" data-tab="library">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      کتابخانه من
+    </button>
+    <button class="tab-btn" data-tab="archive">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+      آرشیو PDF
+    </button>
   </nav>
-  <button class="btn btn-outline" id="openSettingsBtn">تنظیمات اتصال</button>
+
+  <button class="conn-badge" id="openSettingsBtn">
+    <span class="status-dot" id="connDot"></span>
+    <span id="connLabel">تنظیمات اتصال</span>
+  </button>
 </header>
 
 <main>
+  <!-- بنر خوش‌آمدگویی -->
+  <div class="hero-banner">
+    <div class="hero-text">
+      <h2>سلام! امروز چه محتوایی برای کلاس شیمی بسازیم؟</h2>
+      <p>منابع پایه‌های مختلف را ترکیب کنید، پیش‌نمایش زنده ببینید و فوری PDF با فونت B Nazanin بگیرید.</p>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-pill">
+        <strong id="stat-sources">0</strong>
+        <span>منبع در کتابخانه</span>
+      </div>
+      <div class="stat-pill">
+        <strong id="stat-outputs">0</strong>
+        <span>فایل PDF آماده</span>
+      </div>
+    </div>
+  </div>
+
   <!-- تب ۱: میز کار تولید -->
   <section id="tab-workspace" class="tab-panel active">
     <div class="card">
-      <h2>تولید هوشمند جزوه، خلاصه و سوال</h2>
+      <div class="section-title">
+        <span class="title-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6m-5 0v6l-5 9a2 2 0 0 0 1.7 3h10.6A2 2 0 0 0 19 18l-5-9V3"/></svg>
+        </span>
+        ۱. انتخاب پایه و مبحث
+      </div>
+
       <div class="grid-2">
         <div class="form-group">
           <label>پایه هدف</label>
-          <div class="chip-group" id="gen-grade-chips">
-            <span class="chip selected" data-val="پایه دهم">پایه دهم</span>
-            <span class="chip" data-val="پایه یازدهم">پایه یازدهم</span>
-            <span class="chip" data-val="پایه دوازدهم">پایه دوازدهم</span>
+          <div class="grade-cards" id="gen-grade-chips">
+            <div class="select-card selected" data-val="پایه دهم"><span class="card-num">۱۰</span><span class="card-lbl">پایه دهم</span></div>
+            <div class="select-card" data-val="پایه یازدهم"><span class="card-num">۱۱</span><span class="card-lbl">پایه یازدهم</span></div>
+            <div class="select-card" data-val="پایه دوازدهم"><span class="card-num">۱۲</span><span class="card-lbl">پایه دوازدهم</span></div>
           </div>
         </div>
         <div class="form-group">
-          <label>مبحث (تایپ دستی با پیشنهاد خودکار)</label>
+          <label>نام مبحث (تایپ دستی با پیشنهاد خودکار)</label>
           <input type="text" id="gen-topic" list="topics-datalist" placeholder="مثلاً: استوکیومتری، اسید و باز، سینتیک..." />
           <datalist id="topics-datalist"></datalist>
         </div>
       </div>
 
       <div class="form-group">
-        <label>نوع خروجی (انتخاب ایجنت تخصصی)</label>
-        <div class="chip-group" id="gen-type-chips">
-          <span class="chip selected" data-val="handout">جزوه آموزشی</span>
-          <span class="chip" data-val="summary">خلاصه شب امتحان</span>
-          <span class="chip" data-val="mcq">سوال تستی + پاسخنامه</span>
-          <span class="chip" data-val="descriptive">سوال تشریحی نهایی + پاسخنامه</span>
+        <label>۲. انتخاب ایجنت تخصصی تولید محتوا</label>
+        <div class="agent-cards" id="gen-type-chips">
+          <div class="agent-card selected" data-val="handout">
+            <div class="agent-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
+            <div><h4>جزوه آموزشی</h4><p>درسنامه کامل، مثال حل‌شده و نکات</p></div>
+            <span class="check-mark">✓</span>
+          </div>
+          <div class="agent-card" data-val="summary">
+            <div class="agent-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+            <div><h4>خلاصه شب امتحان</h4><p>فرمول‌های طلایی و تله‌های پرتکرار</p></div>
+            <span class="check-mark">✓</span>
+          </div>
+          <div class="agent-card" data-val="mcq">
+            <div class="agent-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></div>
+            <div><h4>طراح تست کنکور</h4><p>سوالات ۴ گزینه‌ای + پاسخنامه تشریحی</p></div>
+            <span class="check-mark">✓</span>
+          </div>
+          <div class="agent-card" data-val="descriptive">
+            <div class="agent-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+            <div><h4>امتحان نهایی تشریحی</h4><p>سوالات استاندارد با بارم‌بندی و پاسخ</p></div>
+            <span class="check-mark">✓</span>
+          </div>
         </div>
       </div>
 
@@ -84,7 +140,7 @@
       </div>
 
       <div class="form-group">
-        <label>انتخاب منابع از کتابخانه (امکان ترکیب منابع پایه‌های مختلف، مثلاً ۱۰ و ۱۲)</label>
+        <label>۳. انتخاب منابع از کتابخانه (امکان ترکیب منابع پایه‌های مختلف، مثلاً ۱۰ و ۱۲)</label>
         <div id="source-selector-list" class="chip-group"></div>
       </div>
 
@@ -93,14 +149,22 @@
         <textarea id="gen-notes" rows="2" placeholder="مثلاً: ۱۰ تست طراحی کن و روی مسائل pH تاکید بیشتری داشته باش..."></textarea>
       </div>
 
-      <button class="btn btn-primary" id="generatePreviewBtn">تولید پیش‌نمایش هوشمند</button>
+      <button class="btn btn-primary" id="generatePreviewBtn" style="width: 100%; padding: 14px;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg>
+        تولید پیش‌نمایش هوشمند
+      </button>
     </div>
   </section>
 
-  <!-- تب ۲: کتابخانه من (افزودن دانش بدون نیاز به تولید فوری) -->
+  <!-- تب ۲: کتابخانه من -->
   <section id="tab-library" class="tab-panel">
     <div class="card">
-      <h2>افزودن منبع جدید به کتابخانه دانش</h2>
+      <div class="section-title">
+        <span class="title-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </span>
+        افزودن منبع جدید به کتابخانه دانش
+      </div>
       <div class="grid-2">
         <div class="form-group">
           <label>عنوان منبع</label>
@@ -131,26 +195,32 @@
 
       <div class="form-group">
         <label>آپلود فایل (عکس جزوه دست‌نویس یا PDF)</label>
-        <input type="file" id="src-file" accept="image/*,application/pdf" />
+        <label class="upload-zone" for="src-file">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="1.8" style="margin-bottom:6px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <div id="upload-file-label" style="font-weight:700; color:#0F766E;">برای انتخاب عکس جزوه یا PDF کلیک کنید</div>
+          <div style="font-size:0.8rem; color:var(--muted);">فرمت‌های مجاز: JPG, PNG, PDF</div>
+          <input type="file" id="src-file" accept="image/*,application/pdf" />
+        </label>
       </div>
+
       <div class="form-group">
         <label>یا وارد کردن مستقیم متن (اختیاری)</label>
         <textarea id="src-raw-text" rows="3" placeholder="اگر فایل ندارید، متن منبع را اینجا بنویسید..."></textarea>
       </div>
 
-      <button class="btn btn-primary" id="uploadSourceBtn">خوانش توسط ایجنت و ذخیره در کتابخانه</button>
+      <button class="btn btn-primary" id="uploadSourceBtn" style="width: 100%;">خوانش توسط ایجنت و ذخیره در کتابخانه</button>
     </div>
 
     <div class="card">
-      <h2>منابع ثبت‌شده در کتابخانه</h2>
+      <div class="section-title">منابع ثبت‌شده در کتابخانه</div>
       <div id="library-items" class="item-list"></div>
     </div>
   </section>
 
-  <!-- تب ۳: آرشیو و جستجوی تگ‌دار -->
+  <!-- تب ۳: آرشیو PDF -->
   <section id="tab-archive" class="tab-panel">
     <div class="card">
-      <h2>جستجو در آرشیو PDF پایه‌ها</h2>
+      <div class="section-title">جستجو در آرشیو PDF پایه‌ها</div>
       <div class="grid-2">
         <input type="text" id="archive-search" placeholder="جستجو بر اساس عنوان، مبحث یا تگ..." />
         <select id="archive-grade-filter">
@@ -165,6 +235,22 @@
   </section>
 </main>
 
+<!-- نوار ناوبری پایین برای موبایل -->
+<nav class="mobile-nav">
+  <button class="m-nav-btn active" data-tab="workspace">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg>
+    تولید محتوا
+  </button>
+  <button class="m-nav-btn" data-tab="library">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+    کتابخانه
+  </button>
+  <button class="m-nav-btn" data-tab="archive">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+    آرشیو PDF
+  </button>
+</nav>
+
 <!-- لودر سه‌بعدی زنده -->
 <div class="loader-overlay" id="loader">
   <div class="loader-box">
@@ -176,7 +262,7 @@
     </div>
     <div>
       <strong id="loader-title" style="color: var(--primary); font-size: 1.05rem;">اکسیر در حال پردازش است...</strong>
-      <div id="loader-sub" style="color: var(--muted); font-size: 0.88rem;">در حال تحلیل علمی و تنظیم دقیق فرمول‌ها</div>
+      <div id="loader-sub" style="color: var(--muted); font-size: 0.86rem;">در حال تحلیل علمی و تنظیم دقیق فرمول‌ها</div>
     </div>
   </div>
 </div>
@@ -211,20 +297,24 @@
 
 <!-- مودال تنظیمات اتصال -->
 <div class="modal" id="settingsModal">
-  <div class="modal-content" style="max-width: 460px;">
-    <div class="modal-header"><strong>تنظیمات اتصال به سرور اکسیر</strong></div>
+  <div class="modal-content" style="max-width: 480px;">
+    <div class="modal-header">
+      <strong>تنظیمات اتصال به سرور اکسیر</strong>
+      <button class="btn btn-outline" style="padding:4px 10px;" onclick="document.getElementById('settingsModal').classList.remove('show')">✕</button>
+    </div>
     <div class="modal-body" style="background: #FFF;">
       <div class="form-group">
-        <label>آدرس وب‌اپ Google Apps Script</label>
-        <input type="url" id="cfg-url" placeholder="https://script.google.com/macros/s/.../exec" />
+        <label>آدرس وب‌اپ Google Apps Script (انتهای آن باید /exec باشد)</label>
+        <input type="url" id="cfg-url" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec" />
       </div>
       <div class="form-group">
         <label>رمز ورود اختصاصی (PIN)</label>
-        <input type="password" id="cfg-pin" placeholder="رمز ورود را وارد کنید" />
+        <input type="password" id="cfg-pin" dir="ltr" placeholder="رمز ورود را وارد کنید" />
       </div>
+      <div id="conn-msg" style="font-size:0.85rem; margin-top:6px;"></div>
     </div>
     <div class="modal-footer">
-      <button class="btn btn-primary" id="saveSettingsBtn">ذخیره و اتصال</button>
+      <button class="btn btn-primary" id="saveSettingsBtn" style="width:100%;">تست و ذخیره اتصال</button>
     </div>
   </div>
 </div>
