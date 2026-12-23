@@ -1,7 +1,9 @@
+const DEFAULT_API_URL = 'اینجا_لینک_کامل_exec_خود_را_بگذارید';
+
 const state = {
-  url: localStorage.getItem('exir_url') || '',
+  url: localStorage.getItem('exir_url') || https://script.google.com/macros/s/AKfycbxzkC1UDw40KeVN9FfFnE_jBMGYMW2xD93NEPaLuHBAwaIttCFUROqpXJVxwUj6Uvgl/exec,
   pin: localStorage.getItem('exir_pin') || '',
-  topics: [], sources: [], outputs: [],
+
   selectedSourceIds: new Set(),
   currentMarkdown: '', currentMeta: null,
   currentTheme: 'theme-exir'
