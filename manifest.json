@@ -1,0 +1,15 @@
+{
+  "name": "اکسیر | دستیار هوشمند شیمی",
+  "short_name": "اکسیر",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#0F766E",
+  "icons": [
+    {
+      "src": "assets/logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

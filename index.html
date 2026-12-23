@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>اکسیر | دستیار هوشمند شیمی دبیرستان</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="stylesheet" href="styles.css" />
+
+  <!-- موتور فرمول شیمی KaTeX + mhchem -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/mhchem.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <!-- مبدل Markdown و خروجی فوری PDF -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <img src="assets/logo.png" alt="اکسیر" onerror="this.style.display='none'" />
+    <div>
+      <h1>اکسیر (Exir)</h1>
+      <span>دستیار هوشمند شیمی دبیرستان و کنکور</span>
+    </div>
+  </div>
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="workspace">میز کار تولید</button>
+    <button class="tab-btn" data-tab="library">کتابخانه من</button>
+    <button class="tab-btn" data-tab="archive">آرشیو PDF</button>
+  </nav>
+  <button class="btn btn-outline" id="openSettingsBtn">تنظیمات اتصال</button>
+</header>
+
+<main>
+  <!-- تب ۱: میز کار تولید -->
+  <section id="tab-workspace" class="tab-panel active">
+    <div class="card">
+      <h2>تولید هوشمند جزوه، خلاصه و سوال</h2>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>پایه هدف</label>
+          <div class="chip-group" id="gen-grade-chips">
+            <span class="chip selected" data-val="پایه دهم">پایه دهم</span>
+            <span class="chip" data-val="پایه یازدهم">پایه یازدهم</span>
+            <span class="chip" data-val="پایه دوازدهم">پایه دوازدهم</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>مبحث (تایپ دستی با پیشنهاد خودکار)</label>
+          <input type="text" id="gen-topic" list="topics-datalist" placeholder="مثلاً: استوکیومتری، اسید و باز، سینتیک..." />
+          <datalist id="topics-datalist"></datalist>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>نوع خروجی (انتخاب ایجنت تخصصی)</label>
+        <div class="chip-group" id="gen-type-chips">
+          <span class="chip selected" data-val="handout">جزوه آموزشی</span>
+          <span class="chip" data-val="summary">خلاصه شب امتحان</span>
+          <span class="chip" data-val="mcq">سوال تستی + پاسخنامه</span>
+          <span class="chip" data-val="descriptive">سوال تشریحی نهایی + پاسخنامه</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label>سطح آموزش / دشواری</label>
+          <select id="gen-difficulty">
+            <option value="مقدماتی و مفهومی">مقدماتی و مفهومی</option>
+            <option value="استاندارد امتحان نهایی" selected>استاندارد امتحان نهایی</option>
+            <option value="پیشرفته و کنکوری">پیشرفته و کنکوری</option>
+            <option value="جمع‌بندی ترکیبی">جمع‌بندی ترکیبی</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>عنوان فایل خروجی</label>
+          <input type="text" id="gen-title" placeholder="مثلاً: تست‌های منتخب اسید و باز دوازدهم" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>انتخاب منابع از کتابخانه (امکان ترکیب منابع پایه‌های مختلف، مثلاً ۱۰ و ۱۲)</label>
+        <div id="source-selector-list" class="chip-group"></div>
+      </div>
+
+      <div class="form-group">
+        <label>توضیحات تکمیلی برای ایجنت (اختیاری)</label>
+        <textarea id="gen-notes" rows="2" placeholder="مثلاً: ۱۰ تست طراحی کن و روی مسائل pH تاکید بیشتری داشته باش..."></textarea>
+      </div>
+
+      <button class="btn btn-primary" id="generatePreviewBtn">تولید پیش‌نمایش هوشمند</button>
+    </div>
+  </section>
+
+  <!-- تب ۲: کتابخانه من (افزودن دانش بدون نیاز به تولید فوری) -->
+  <section id="tab-library" class="tab-panel">
+    <div class="card">
+      <h2>افزودن منبع جدید به کتابخانه دانش</h2>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>عنوان منبع</label>
+          <input type="text" id="src-title" placeholder="مثلاً: جزوه دست‌نویس فصل ۲ دهم" />
+        </div>
+        <div class="form-group">
+          <label>پایه</label>
+          <select id="src-grade">
+            <option value="پایه دهم">پایه دهم</option>
+            <option value="پایه یازدهم">پایه یازدهم</option>
+            <option value="پایه دوازدهم">پایه دوازدهم</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>مبحث</label>
+          <input type="text" id="src-topic" list="topics-datalist" placeholder="نام مبحث را وارد کنید..." />
+        </div>
+        <div class="form-group">
+          <label>نوع منبع</label>
+          <select id="src-type">
+            <option value="جزوه دست‌نویس">جزوه دست‌نویس (عکس)</option>
+            <option value="کتاب درسی / PDF">کتاب درسی / PDF</option>
+            <option value="نمونه سوال">نمونه سوال</option>
+            <option value="متن خام">متن خام</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>آپلود فایل (عکس جزوه دست‌نویس یا PDF)</label>
+        <input type="file" id="src-file" accept="image/*,application/pdf" />
+      </div>
+      <div class="form-group">
+        <label>یا وارد کردن مستقیم متن (اختیاری)</label>
+        <textarea id="src-raw-text" rows="3" placeholder="اگر فایل ندارید، متن منبع را اینجا بنویسید..."></textarea>
+      </div>
+
+      <button class="btn btn-primary" id="uploadSourceBtn">خوانش توسط ایجنت و ذخیره در کتابخانه</button>
+    </div>
+
+    <div class="card">
+      <h2>منابع ثبت‌شده در کتابخانه</h2>
+      <div id="library-items" class="item-list"></div>
+    </div>
+  </section>
+
+  <!-- تب ۳: آرشیو و جستجوی تگ‌دار -->
+  <section id="tab-archive" class="tab-panel">
+    <div class="card">
+      <h2>جستجو در آرشیو PDF پایه‌ها</h2>
+      <div class="grid-2">
+        <input type="text" id="archive-search" placeholder="جستجو بر اساس عنوان، مبحث یا تگ..." />
+        <select id="archive-grade-filter">
+          <option value="همه">همه پایه‌ها</option>
+          <option value="پایه دهم">پایه دهم</option>
+          <option value="پایه یازدهم">پایه یازدهم</option>
+          <option value="پایه دوازدهم">پایه دوازدهم</option>
+        </select>
+      </div>
+    </div>
+    <div id="archive-items" class="item-list"></div>
+  </section>
+</main>
+
+<!-- لودر سه‌بعدی زنده -->
+<div class="loader-overlay" id="loader">
+  <div class="loader-box">
+    <div class="atom-3d">
+      <div class="nucleus"></div>
+      <div class="orbit"></div>
+      <div class="orbit"></div>
+      <div class="orbit"></div>
+    </div>
+    <div>
+      <strong id="loader-title" style="color: var(--primary); font-size: 1.05rem;">اکسیر در حال پردازش است...</strong>
+      <div id="loader-sub" style="color: var(--muted); font-size: 0.88rem;">در حال تحلیل علمی و تنظیم دقیق فرمول‌ها</div>
+    </div>
+  </div>
+</div>
+
+<!-- مودال پیش‌نمایش و انتخاب تم گرافیکی -->
+<div class="modal" id="previewModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <strong>پیش‌نمایش زنده (فونت B Nazanin)</strong>
+      <div class="chip-group" id="theme-chips">
+        <span class="chip selected" data-theme="theme-exir">آزمایشگاه اکسیر</span>
+        <span class="chip" data-theme="theme-classic">کلاسیک نهایی</span>
+        <span class="chip" data-theme="theme-exam-night">شب امتحان</span>
+        <span class="chip" data-theme="theme-konkur">کنکوری ۲ ستونه</span>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div id="pdf-preview-sheet" class="theme-exir">
+        <div class="pdf-header">
+          <div><strong id="pdf-header-title"></strong></div>
+          <div id="pdf-header-meta" style="font-size: 11pt; color: #475569;"></div>
+        </div>
+        <div id="pdf-body-content" class="pdf-body"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" id="closePreviewBtn">انصراف</button>
+      <button class="btn btn-accent" id="confirmSavePdfBtn">تایید، ساخت PDF فوری و ذخیره در پوشه پایه</button>
+    </div>
+  </div>
+</div>
+
+<!-- مودال تنظیمات اتصال -->
+<div class="modal" id="settingsModal">
+  <div class="modal-content" style="max-width: 460px;">
+    <div class="modal-header"><strong>تنظیمات اتصال به سرور اکسیر</strong></div>
+    <div class="modal-body" style="background: #FFF;">
+      <div class="form-group">
+        <label>آدرس وب‌اپ Google Apps Script</label>
+        <input type="url" id="cfg-url" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+      <div class="form-group">
+        <label>رمز ورود اختصاصی (PIN)</label>
+        <input type="password" id="cfg-pin" placeholder="رمز ورود را وارد کنید" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" id="saveSettingsBtn">ذخیره و اتصال</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

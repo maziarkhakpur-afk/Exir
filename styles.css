@@ -1,0 +1,300 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap');
+@import url('https://cdn.jsdelivr.net/gh/rastikerdar/b-nazanin-font@v1.0.0/dist/font-face.css');
+
+:root {
+  --primary: #0F766E;
+  --primary-light: #14B8A6;
+  --accent: #F59E0B;
+  --bg: #F8FAFC;
+  --surface: #FFFFFF;
+  --text: #0F172A;
+  --muted: #64748B;
+  --border: #E2E8F0;
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Noto Naskh Arabic', Tahoma, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  direction: rtl;
+  line-height: 1.8;
+  min-height: 100vh;
+}
+
+/* ایزوله‌سازی ۱۰۰٪ فرمول‌های شیمی و جهت فلش‌ها */
+.katex, .katex-display, .chem-ltr {
+  direction: ltr !important;
+  unicode-bidi: isolate !important;
+  display: inline-block;
+}
+.katex-display {
+  display: block !important;
+  text-align: center;
+  margin: 12px 0;
+  overflow-x: auto;
+}
+
+/* هدر و ناوبری */
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand img { width: 42px; height: 42px; border-radius: 10px; object-fit: contain; }
+.brand h1 { font-size: 1.25rem; color: var(--primary); font-weight: 700; }
+.brand span { font-size: 0.8rem; color: var(--muted); display: block; line-height: 1.2; }
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  background: #F1F5F9;
+  padding: 5px;
+  border-radius: 12px;
+}
+.tab-btn {
+  border: none;
+  background: transparent;
+  padding: 8px 18px;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  transition: 0.2s;
+}
+.tab-btn.active {
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: 0 2px 6px rgba(15, 118, 110, 0.12);
+}
+
+main { max-width: 1080px; margin: 24px auto; padding: 0 16px 60px; }
+.tab-panel { display: none; animation: fadeIn 0.25s ease; }
+.tab-panel.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+}
+.card h2 { font-size: 1.15rem; color: var(--primary); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.form-group { margin-bottom: 14px; }
+label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 6px; color: #334155; }
+input[type="text"], input[type="password"], input[type="url"], select, textarea {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  background: #FAFAFA;
+  transition: 0.2s;
+}
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary-light); background: #FFF; }
+
+/* چیپ‌های انتخاب پایه و نوع خروجی */
+.chip-group { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background: #FFF;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #475569;
+  transition: 0.2s;
+}
+.chip.selected {
+  background: var(--primary);
+  color: #FFF;
+  border-color: var(--primary);
+}
+
+.btn {
+  border: none;
+  padding: 11px 22px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: 0.2s;
+}
+.btn-primary { background: var(--primary); color: #FFF; }
+.btn-primary:hover { background: #115E59; }
+.btn-accent { background: var(--accent); color: #FFF; }
+.btn-outline { background: #FFF; border: 1.5px solid var(--border); color: var(--text); }
+
+/* لیست منابع و آرشیو */
+.item-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+.item-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  background: #FFF;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag {
+  font-size: 0.78rem;
+  padding: 2px 9px;
+  border-radius: 6px;
+  background: #F0FDFA;
+  color: var(--primary);
+  border: 1px solid #CCFBF1;
+}
+.tag.amber { background: #FFFBEB; color: #B45309; border-color: #FDE68A; }
+
+/* مدل اتمی ۳ بعدی زنده (حالت انتظار) */
+.loader-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(248, 250, 252, 0.88);
+  backdrop-filter: blur(6px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+}
+.loader-overlay.show { display: flex; }
+.loader-box {
+  background: #FFF;
+  padding: 28px 36px;
+  border-radius: 20px;
+  box-shadow: 0 20px 50px rgba(15, 118, 110, 0.15);
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  border: 1px solid var(--border);
+}
+.atom-3d {
+  width: 68px;
+  height: 68px;
+  position: relative;
+  perspective: 600px;
+  transform-style: preserve-3d;
+}
+.nucleus {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 16px; height: 16px;
+  margin: -8px 0 0 -8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #FDE68A, #F59E0B, #B45309);
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.7);
+}
+.orbit {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(15, 118, 110, 0.55);
+  transform-style: preserve-3d;
+}
+.orbit::after {
+  content: '';
+  position: absolute;
+  top: -4px; left: 50%;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: #14B8A6;
+  box-shadow: 0 0 8px #14B8A6;
+}
+.orbit:nth-child(2) { animation: spin1 2.2s linear infinite; }
+.orbit:nth-child(3) { animation: spin2 2.6s linear infinite; }
+.orbit:nth-child(4) { animation: spin3 3.0s linear infinite; }
+@keyframes spin1 { 0% { transform: rotateX(65deg) rotateY(20deg) rotateZ(0deg); } 100% { transform: rotateX(65deg) rotateY(20deg) rotateZ(360deg); } }
+@keyframes spin2 { 0% { transform: rotateX(65deg) rotateY(140deg) rotateZ(0deg); } 100% { transform: rotateX(65deg) rotateY(140deg) rotateZ(360deg); } }
+@keyframes spin3 { 0% { transform: rotateX(65deg) rotateY(260deg) rotateZ(0deg); } 100% { transform: rotateX(65deg) rotateY(260deg) rotateZ(360deg); } }
+
+/* مودال پیش‌نمایش و ۴ تم گرافیکی PDF با فونت B Nazanin */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.6);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  padding: 16px;
+}
+.modal.show { display: flex; }
+.modal-content {
+  background: #FFF;
+  width: 100%;
+  max-width: 880px;
+  max-height: 92vh;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.modal-header, .modal-footer {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.modal-footer { border-top: 1px solid var(--border); border-bottom: none; }
+.modal-body { padding: 20px; overflow-y: auto; background: #E2E8F0; }
+
+/* صفحه چاپی PDF با فونت B Nazanin */
+#pdf-preview-sheet {
+  font-family: 'B Nazanin', 'BNazanin', Tahoma, serif !important;
+  font-size: 14pt;
+  line-height: 1.9;
+  background: #FFF;
+  color: #111;
+  padding: 28px 34px;
+  border-radius: 4px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+  direction: rtl;
+  text-align: right;
+}
+#pdf-preview-sheet h1, #pdf-preview-sheet h2, #pdf-preview-sheet h3 { margin: 14px 0 8px; }
+#pdf-preview-sheet ul, #pdf-preview-sheet ol { padding-right: 22px; margin-bottom: 10px; }
+
+/* تم ۱: کلاسیک نهایی */
+.theme-classic .pdf-header { border-bottom: 2px solid #111; padding-bottom: 10px; margin-bottom: 16px; display: flex; justify-content: space-between; }
+
+/* تم ۲: آزمایشگاه اکسیر */
+.theme-exir .pdf-header { background: #F0FDFA; border-right: 6px solid #0F766E; padding: 12px 16px; margin-bottom: 18px; border-radius: 6px; }
+.theme-exir h2, .theme-exir h3 { color: #0F766E; border-bottom: 1px dashed #99F6E4; padding-bottom: 4px; }
+
+/* تم ۳: شب امتحان */
+.theme-exam-night .pdf-header { background: #FFFBEB; border: 2px solid #F59E0B; padding: 12px 16px; margin-bottom: 18px; border-radius: 10px; }
+.theme-exam-night blockquote { background: #FEF3C7; border-right: 4px solid #D97706; padding: 10px 14px; margin: 10px 0; border-radius: 6px; }
+
+/* تم ۴: کنکوری دو ستونه */
+.theme-konkur .pdf-body { column-count: 2; column-gap: 24px; column-rule: 1px solid #CBD5E1; font-size: 12.5pt; }
+
+@media (max-width: 720px) {
+  header { flex-direction: column; gap: 10px; }
+  .theme-konkur .pdf-body { column-count: 1; }
+}
