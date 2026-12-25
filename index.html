@@ -5,25 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>اکسیر | دستیار هوشمند شیمی دبیرستان</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="icon" type="image/png" href="assets/logo.png" />
   <link rel="stylesheet" href="styles.css" />
 
-  <!-- موتور فرمول شیمی KaTeX + mhchem -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/mhchem.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <!-- موتور فرمول شیمی KaTeX + mhchem (میزبانی محلی) -->
+  <link rel="stylesheet" href="vendor/katex/katex.min.css" />
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="vendor/katex/mhchem.min.js"></script>
+  <script defer src="vendor/katex/auto-render.min.js"></script>
 
-  <!-- مبدل Markdown و خروجی فوری PDF -->
-  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <!-- مبدل Markdown (میزبانی محلی) -->
+  <script src="vendor/marked.min.js"></script>
 </head>
 <body>
 
 <header>
   <div class="brand">
     <div class="brand-logo-wrap">
-      <img src="logo.png" alt="اکسیر" onerror="this.style.display='none'" />
+      <img src="assets/logo.png" alt="اکسیر" onerror="this.style.display='none'" />
     </div>
     <div>
       <h1>اکسیر (Exir)</h1>
@@ -142,6 +141,10 @@
       <div class="form-group">
         <label>۳. انتخاب منابع از کتابخانه (امکان ترکیب منابع پایه‌های مختلف، مثلاً ۱۰ و ۱۲)</label>
         <div id="source-selector-list" class="chip-group"></div>
+        <label style="display:flex; align-items:center; gap:8px; margin-top:10px; font-size:0.9rem; cursor:pointer;">
+          <input type="checkbox" id="gen-auto-sources" checked style="width:18px; height:18px; accent-color:var(--primary);" />
+          جستجوی خودکار منابع مرتبط از کتابخانه (کتاب‌های مرجع مرتبط با مبحث)
+        </label>
       </div>
 
       <div class="form-group">
@@ -296,6 +299,28 @@
 </div>
 
 <!-- مودال تنظیمات اتصال -->
+<!-- پیش‌نمایش متن OCR قبل از ذخیره در کتابخانه -->
+<div class="modal" id="ocrPreviewModal">
+  <div class="modal-content" style="max-width: 680px;">
+    <div class="modal-header">
+      <h3>پیش‌نمایش متن استخراج‌شده</h3>
+      <button class="btn btn-outline" style="padding:4px 10px;" onclick="document.getElementById('ocrCancelBtn').click()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="ocr-warning" style="display:none; background:#FEF3C7; color:#92400E; border:1px solid #FCD34D; border-radius:10px; padding:10px 14px; margin-bottom:12px; font-size:0.9rem;"></div>
+      <p style="font-size:0.9rem; color:var(--muted); margin-bottom:8px;">
+        متن زیر توسط ایجنت خوانش از فایل شما استخراج شده است. قبل از ذخیره در کتابخانه بررسی و در صورت نیاز ویرایش کنید.
+      </p>
+      <textarea id="ocr-preview-text" dir="auto" style="width:100%; min-height:260px; padding:12px; border:1px solid var(--border); border-radius:10px; font-family:inherit; font-size:0.95rem; line-height:1.9; resize:vertical;"></textarea>
+      <div id="ocr-char-count" style="font-size:0.8rem; color:var(--muted); margin-top:6px;"></div>
+    </div>
+    <div class="modal-footer" style="gap:10px;">
+      <button class="btn btn-outline" id="ocrCancelBtn" style="flex:1;">انصراف (حذف فایل موقت)</button>
+      <button class="btn btn-primary" id="ocrSaveBtn" style="flex:2;">✅ تایید و ذخیره در کتابخانه</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="settingsModal">
   <div class="modal-content" style="max-width: 480px;">
     <div class="modal-header">
