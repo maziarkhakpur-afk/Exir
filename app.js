@@ -151,6 +151,9 @@ document.getElementById('src-file').onchange = (e) => {
   document.getElementById('upload-file-label').textContent = f ? `فایل انتخاب شد: ${f.name}` : 'برای انتخاب عکس جزوه یا PDF کلیک کنید';
 };
 
+// state برای آپلود موقت (تا کاربر متن OCR را تایید کند)
+state.pendingUpload = null;
+
 document.getElementById('uploadSourceBtn').onclick = async () => {
   const title = document.getElementById('src-title').value.trim();
   const grade = document.getElementById('src-grade').value;
@@ -170,14 +173,70 @@ document.getElementById('uploadSourceBtn').onclick = async () => {
       mimeType = f.type;
       fileName = f.name;
     }
-    await apiCall({
+    const res = await apiCall({
       action: 'uploadSource', title, grade, topic, sourceType, rawText,
       base64Data, mimeType, fileName, tags: [grade, topic, sourceType]
     });
-    alert('✅ منبع با موفقیت خوانش و در کتابخانه ذخیره شد!');
+
+    // ذخیرهٔ موقت تا کاربر متن را در پیش‌نمایش تایید/ویرایش کند
+    state.pendingUpload = { title, grade, topic, sourceType, tags: [grade, topic, sourceType], driveFileId: res.driveFileId || '' };
+
+    const ta = document.getElementById('ocr-preview-text');
+    ta.value = res.extractedText || '';
+    const warn = document.getElementById('ocr-warning');
+    if (res.status === 'ocr_failed') {
+      warn.style.display = 'block';
+      warn.textContent = '⚠️ ' + (res.message || 'خوانش متن ناموفق بود. متن را دستی بنویسید یا انصراف بدهید.');
+      ta.placeholder = 'متن استخراج نشد — در صورت تمایل خودتان اینجا بنویسید...';
+    } else {
+      warn.style.display = 'none';
+    }
+    updateOcrCharCount();
+    document.getElementById('ocrPreviewModal').classList.add('show');
+  } catch (e) {
+    alert('خطا: ' + e.message);
+  } finally {
+    hideLoader();
+  }
+};
+
+function updateOcrCharCount() {
+  const len = document.getElementById('ocr-preview-text').value.length;
+  document.getElementById('ocr-char-count').textContent = len.toLocaleString('fa-IR') + ' نویسه';
+}
+document.getElementById('ocr-preview-text').oninput = updateOcrCharCount;
+
+function closeOcrPreview() {
+  document.getElementById('ocrPreviewModal').classList.remove('show');
+  state.pendingUpload = null;
+}
+
+document.getElementById('ocrCancelBtn').onclick = async () => {
+  const p = state.pendingUpload;
+  closeOcrPreview();
+  if (p && p.driveFileId) {
+    try { await apiCall({ action: 'cancelUpload', driveFileId: p.driveFileId }); } catch (e) {}
+  }
+  document.getElementById('src-title').value = '';
+  document.getElementById('src-raw-text').value = '';
+  document.getElementById('src-file').value = '';
+  document.getElementById('upload-file-label').textContent = 'برای انتخاب عکس جزوه یا PDF کلیک کنید';
+};
+
+document.getElementById('ocrSaveBtn').onclick = async () => {
+  const p = state.pendingUpload;
+  if (!p) return closeOcrPreview();
+  const text = document.getElementById('ocr-preview-text').value.trim();
+  if (!text) return alert('متنی برای ذخیره وجود ندارد. ابتدا متن را وارد کنید.');
+
+  showLoader('در حال ذخیره در کتابخانه اکسیر...');
+  try {
+    await apiCall({ action: 'saveSource', ...p, extractedText: text });
+    closeOcrPreview();
+    alert('✅ منبع پس از تایید شما در کتابخانه ذخیره شد!');
     document.getElementById('src-title').value = '';
     document.getElementById('src-raw-text').value = '';
-    fileInput.value = '';
+    document.getElementById('src-file').value = '';
     document.getElementById('upload-file-label').textContent = 'برای انتخاب عکس جزوه یا PDF کلیک کنید';
     await loadInitData();
   } catch (e) {
@@ -201,7 +260,8 @@ document.getElementById('generatePreviewBtn').onclick = async () => {
   try {
     const res = await apiCall({
       action: 'generatePreview', grade, outputType, topic, difficulty, customNotes,
-      sourceDocIds: Array.from(state.selectedSourceIds)
+      sourceDocIds: Array.from(state.selectedSourceIds),
+      autoSources: document.getElementById('gen-auto-sources').checked
     });
 
     state.currentMarkdown = res.markdownContent;
@@ -227,20 +287,13 @@ document.getElementById('generatePreviewBtn').onclick = async () => {
 };
 
 document.getElementById('confirmSavePdfBtn').onclick = async () => {
-  showLoader('در حال ساخت PDF و ذخیره در پوشه پایه...', 'ذخیره نسخه پشتیبان Docs در پس‌زمینه');
+  showLoader('در حال ساخت PDF واقعی و ذخیره در پوشه پایه...', 'فرمت‌بندی عنوان‌ها، جدول‌ها و فرمول‌ها در Google Docs');
   try {
-    const el = document.getElementById('pdf-preview-sheet');
-    const pdfDataUri = await html2pdf().set({
-      margin: 10, filename: state.currentMeta.title + '.pdf',
-      image: { type: 'jpeg', quality: 0.98 },
-      html2canvas: { scale: 2, useCORS: true },
-      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-    }).from(el).outputPdf('datauristring');
-
-    const base64Pdf = pdfDataUri.split(',')[1];
+    // PDF سمت سرور ساخته می‌شود (متن جستجوپذیر و پرینت‌پذیر) — دیگر اسکرین‌شات نیست
     const res = await apiCall({
       action: 'confirmAndSave', ...state.currentMeta,
-      templateName: state.currentTheme, markdownContent: state.currentMarkdown, base64Pdf,
+      templateName: state.currentTheme, markdownContent: state.currentMarkdown,
+      sourceDocIds: Array.from(state.selectedSourceIds),
       tags: [state.currentMeta.grade, state.currentMeta.topic, state.currentMeta.outputType, state.currentMeta.difficulty]
     });
 
