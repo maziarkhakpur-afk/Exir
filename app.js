@@ -43,7 +43,7 @@ async function apiCall(payload) {
   } catch (e) {
     throw new Error('پاسخ نامعتبر از سرور. مطمئن شوید در Deploy گزینه Who has access روی Anyone باشد.');
   }
-  if (data.status !== 'ok') throw new Error(data.message || 'خطای سرور');
+  if (data.status !== 'ok' && data.status !== 'ocr_failed') throw new Error(data.message || 'خطای سرور');
   return data;
 }
 
@@ -93,6 +93,8 @@ function renderAll() {
           <span class="tag">${s.grade}</span>
           <span class="tag amber">${s.topic}</span>
           <span class="tag">${s.sourceType}</span>
+          ${s.sourceLink ? '<span class="tag">🔗 از لینک Drive</span>' : ''}
+          ${s.readRange ? `<span class="tag">محدوده: ${s.readRange}</span>` : ''}
         </div>
       </div>
     </div>
@@ -154,32 +156,62 @@ document.getElementById('src-file').onchange = (e) => {
 // state برای آپلود موقت (تا کاربر متن OCR را تایید کند)
 state.pendingUpload = null;
 
+function resetSourceForm() {
+  document.getElementById('src-title').value = '';
+  document.getElementById('src-raw-text').value = '';
+  document.getElementById('src-file').value = '';
+  document.getElementById('src-drive-link').value = '';
+  document.getElementById('src-read-range').value = '';
+  document.getElementById('upload-file-label').textContent = 'برای انتخاب عکس جزوه یا PDF کلیک کنید';
+}
+
 document.getElementById('uploadSourceBtn').onclick = async () => {
   const title = document.getElementById('src-title').value.trim();
   const grade = document.getElementById('src-grade').value;
   const topic = document.getElementById('src-topic').value.trim();
   const sourceType = document.getElementById('src-type').value;
   const rawText = document.getElementById('src-raw-text').value.trim();
+  const driveUrl = document.getElementById('src-drive-link').value.trim();
+  const readRange = document.getElementById('src-read-range').value.trim();
   const fileInput = document.getElementById('src-file');
 
   if (!title || !topic) return alert('لطفاً عنوان و نام مبحث را وارد کنید.');
+  if (driveUrl && fileInput.files.length > 0) return alert('یا فایل را انتخاب کن یا لینک Drive را بده — هر دو با هم نه.');
+  if (!driveUrl && fileInput.files.length === 0 && !rawText) return alert('یک فایل انتخاب کن، لینک Drive بده، یا متن منبع را بنویس.');
 
-  showLoader('ایجنت خوانش در حال تحلیل منبع...', 'استخراج متن و معادلات شیمیایی با حفظ جهت فلش‌ها');
+  showLoader(
+    driveUrl ? 'در حال دانلود از Drive و خوانش منبع...' : 'ایجنت خوانش در حال تحلیل منبع...',
+    driveUrl ? 'فایل اصلی شما دست‌نخورده می‌ماند؛ فقط خوانده می‌شود' : 'استخراج متن و معادلات شیمیایی با حفظ جهت فلش‌ها'
+  );
   try {
-    let base64Data = '', mimeType = '', fileName = '';
-    if (fileInput.files.length > 0) {
-      const f = fileInput.files[0];
-      base64Data = await fileToBase64(f);
-      mimeType = f.type;
-      fileName = f.name;
+    let res = null;
+    let sourceLink = '';
+    if (driveUrl) {
+      res = await apiCall({
+        action: 'uploadSourceFromLink', driveUrl, readRange, title, grade, topic, sourceType,
+        tags: [grade, topic, sourceType]
+      });
+      sourceLink = driveUrl;
+    } else {
+      let base64Data = '', mimeType = '', fileName = '';
+      if (fileInput.files.length > 0) {
+        const f = fileInput.files[0];
+        base64Data = await fileToBase64(f);
+        mimeType = f.type;
+        fileName = f.name;
+      }
+      res = await apiCall({
+        action: 'uploadSource', title, grade, topic, sourceType, rawText, readRange,
+        base64Data, mimeType, fileName, tags: [grade, topic, sourceType]
+      });
     }
-    const res = await apiCall({
-      action: 'uploadSource', title, grade, topic, sourceType, rawText,
-      base64Data, mimeType, fileName, tags: [grade, topic, sourceType]
-    });
 
     // ذخیرهٔ موقت تا کاربر متن را در پیش‌نمایش تایید/ویرایش کند
-    state.pendingUpload = { title, grade, topic, sourceType, tags: [grade, topic, sourceType], driveFileId: res.driveFileId || '' };
+    state.pendingUpload = {
+      title, grade, topic, sourceType, readRange, tags: [grade, topic, sourceType],
+      driveFileId: res.driveFileId || '',
+      sourceLink: sourceLink || res.sourceLink || ''
+    };
 
     const ta = document.getElementById('ocr-preview-text');
     ta.value = res.extractedText || '';
@@ -191,6 +223,9 @@ document.getElementById('uploadSourceBtn').onclick = async () => {
     } else {
       warn.style.display = 'none';
     }
+    document.getElementById('ocrCancelBtn').textContent = state.pendingUpload.driveFileId
+      ? 'انصراف (حذف فایل موقت)'
+      : 'انصراف (فایل اصلی دست‌نخورده می‌ماند)';
     updateOcrCharCount();
     document.getElementById('ocrPreviewModal').classList.add('show');
   } catch (e) {
@@ -217,10 +252,7 @@ document.getElementById('ocrCancelBtn').onclick = async () => {
   if (p && p.driveFileId) {
     try { await apiCall({ action: 'cancelUpload', driveFileId: p.driveFileId }); } catch (e) {}
   }
-  document.getElementById('src-title').value = '';
-  document.getElementById('src-raw-text').value = '';
-  document.getElementById('src-file').value = '';
-  document.getElementById('upload-file-label').textContent = 'برای انتخاب عکس جزوه یا PDF کلیک کنید';
+  resetSourceForm();
 };
 
 document.getElementById('ocrSaveBtn').onclick = async () => {
@@ -234,10 +266,7 @@ document.getElementById('ocrSaveBtn').onclick = async () => {
     await apiCall({ action: 'saveSource', ...p, extractedText: text });
     closeOcrPreview();
     alert('✅ منبع پس از تایید شما در کتابخانه ذخیره شد!');
-    document.getElementById('src-title').value = '';
-    document.getElementById('src-raw-text').value = '';
-    document.getElementById('src-file').value = '';
-    document.getElementById('upload-file-label').textContent = 'برای انتخاب عکس جزوه یا PDF کلیک کنید';
+    resetSourceForm();
     await loadInitData();
   } catch (e) {
     alert('خطا: ' + e.message);

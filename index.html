@@ -255,6 +255,22 @@
       </div>
 
       <div class="form-group">
+        <label>یا لینک فایل در Google Drive (فایل خودت یا فایلی که برایت هم‌رسانی شده)</label>
+        <input type="url" id="src-drive-link" dir="ltr" placeholder="https://drive.google.com/file/d/.../view?usp=sharing" />
+        <div style="font-size:0.78rem; color:var(--muted); margin-top:5px; line-height:1.7;">
+          در Drive روی «اشتراک‌گذاری» گزینهٔ «هر کسی که لینک را دارد» (Anyone with the link) را فعال کن. فایل لینکی هرگز حذف یا جابه‌جا نمی‌شود — فقط خوانده می‌شود.
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>محدودهٔ خواندن (اختیاری — برای فایل و لینک)</label>
+        <input type="text" id="src-read-range" placeholder="مثلاً: فقط صفحات ۱۲ تا ۲۰ — یا: فقط فصل اسید و باز" />
+        <div style="font-size:0.78rem; color:var(--muted); margin-top:5px; line-height:1.7;">
+          اگر خالی باشد کل فایل خوانده می‌شود. فایل‌های بزرگ‌تر از ۱۲ مگابایت را لطفاً بخش‌بخش (فقط صفحات لازم) جداگانه بده.
+        </div>
+      </div>
+
+      <div class="form-group">
         <label>یا وارد کردن مستقیم متن (اختیاری)</label>
         <textarea id="src-raw-text" rows="3" placeholder="اگر فایل ندارید، متن منبع را اینجا بنویسید..."></textarea>
       </div>
@@ -357,7 +373,7 @@
     <div class="modal-body">
       <div id="ocr-warning" style="display:none; background:#FEF3C7; color:#92400E; border:1px solid #FCD34D; border-radius:10px; padding:10px 14px; margin-bottom:12px; font-size:0.9rem;"></div>
       <p style="font-size:0.9rem; color:var(--muted); margin-bottom:8px;">
-        متن زیر توسط ایجنت خوانش از فایل شما استخراج شده است. قبل از ذخیره در کتابخانه بررسی و در صورت نیاز ویرایش کنید.
+        متن زیر توسط ایجنت خوانش از فایل یا لینک Drive شما استخراج شده است. قبل از ذخیره در کتابخانه بررسی و در صورت نیاز ویرایش کنید.
       </p>
       <textarea id="ocr-preview-text" dir="auto" style="width:100%; min-height:260px; padding:12px; border:1px solid var(--border); border-radius:10px; font-family:inherit; font-size:0.95rem; line-height:1.9; resize:vertical;"></textarea>
       <div id="ocr-char-count" style="font-size:0.8rem; color:var(--muted); margin-top:6px;"></div>
