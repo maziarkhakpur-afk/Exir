@@ -1,6 +1,6 @@
 /* فونت‌های محلی (بدون وابستگی به CDN) */
-@import url('vendor/fonts/noto/noto.css');
-@import url('vendor/fonts/bnazanin/bnazanin.css');
+@import url('noto.css');
+@import url('bnazanin.css');
 
 :root {
   --primary: #0F766E;

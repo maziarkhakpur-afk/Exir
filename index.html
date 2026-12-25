@@ -5,24 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>اکسیر | دستیار هوشمند شیمی دبیرستان</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="icon" type="image/png" href="logo.png" />
   <link rel="stylesheet" href="styles.css" />
 
   <!-- موتور فرمول شیمی KaTeX + mhchem (میزبانی محلی) -->
-  <link rel="stylesheet" href="vendor/katex/katex.min.css" />
-  <script defer src="vendor/katex/katex.min.js"></script>
-  <script defer src="vendor/katex/mhchem.min.js"></script>
-  <script defer src="vendor/katex/auto-render.min.js"></script>
+  <link rel="stylesheet" href="katex.min.css" />
+  <script defer src="katex.min.js"></script>
+  <script defer src="mhchem.min.js"></script>
+  <script defer src="auto-render.min.js"></script>
 
   <!-- مبدل Markdown (میزبانی محلی) -->
-  <script src="vendor/marked.min.js"></script>
+  <script src="marked.min.js"></script>
 </head>
 <body>
 
 <header>
   <div class="brand">
     <div class="brand-logo-wrap">
-      <img src="assets/logo.png" alt="اکسیر" onerror="this.style.display='none'" />
+      <img src="logo.png" alt="اکسیر" onerror="this.style.display='none'" />
     </div>
     <div>
       <h1>اکسیر (Exir)</h1>
@@ -100,21 +100,69 @@
         <label>۲. انتخاب ایجنت تخصصی تولید محتوا</label>
         <div class="agent-cards" id="gen-type-chips">
           <div class="agent-card selected" data-val="handout">
+            <svg class="agent-mascot" viewBox="0 0 120 120" aria-hidden="true">
+              <defs><radialGradient id="gH" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#5EEAD4"/><stop offset="1" stop-color="#0F766E"/></radialGradient></defs>
+              <ellipse cx="60" cy="110" rx="26" ry="5" fill="#0F172A" opacity="0.12"/>
+              <path d="M26 60c0-22 15-40 34-40s34 18 34 40c0 20-14 36-34 36S26 80 26 60z" fill="url(#gH)"/>
+              <g class="mascot-eye"><circle cx="47" cy="58" r="9" fill="#fff"/><circle cx="73" cy="58" r="9" fill="#fff"/><circle cx="48" cy="59" r="4.5" fill="#0F172A"/><circle cx="74" cy="59" r="4.5" fill="#0F172A"/></g>
+              <path d="M52 76q8 7 16 0" fill="none" stroke="#0F172A" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="37" cy="72" r="4" fill="#FCA5A5" opacity="0.7"/><circle cx="83" cy="72" r="4" fill="#FCA5A5" opacity="0.7"/>
+              <g class="mascot-prop">
+                <path d="M28 90l32 9 32-9v11l-32 9-32-9z" fill="#fff" stroke="#0F766E" stroke-width="2.5" stroke-linejoin="round"/>
+                <path d="M60 99v11" stroke="#0F766E" stroke-width="2.5"/>
+              </g>
+            </svg>
             <div class="agent-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
             <div><h4>جزوه آموزشی</h4><p>درسنامه کامل، مثال حل‌شده و نکات</p></div>
             <span class="check-mark">✓</span>
           </div>
           <div class="agent-card" data-val="summary">
+            <svg class="agent-mascot" viewBox="0 0 120 120" aria-hidden="true">
+              <defs><radialGradient id="gS" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#FDE68A"/><stop offset="1" stop-color="#F59E0B"/></radialGradient></defs>
+              <ellipse cx="60" cy="110" rx="26" ry="5" fill="#0F172A" opacity="0.12"/>
+              <path d="M26 60c0-22 15-40 34-40s34 18 34 40c0 20-14 36-34 36S26 80 26 60z" fill="url(#gS)"/>
+              <g class="mascot-eye"><circle cx="47" cy="58" r="9" fill="#fff"/><circle cx="73" cy="58" r="9" fill="#fff"/><circle cx="48" cy="59" r="4.5" fill="#0F172A"/><circle cx="74" cy="59" r="4.5" fill="#0F172A"/></g>
+              <path d="M52 76q8 7 16 0" fill="none" stroke="#0F172A" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="37" cy="72" r="4" fill="#FCA5A5" opacity="0.7"/><circle cx="83" cy="72" r="4" fill="#FCA5A5" opacity="0.7"/>
+              <g class="mascot-prop">
+                <circle cx="60" cy="98" r="9" fill="#fff" stroke="#D97706" stroke-width="2.5"/>
+                <path d="M56 106h8M58 110h4" stroke="#D97706" stroke-width="2.5" stroke-linecap="round"/>
+              </g>
+            </svg>
             <div class="agent-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
             <div><h4>خلاصه شب امتحان</h4><p>فرمول‌های طلایی و تله‌های پرتکرار</p></div>
             <span class="check-mark">✓</span>
           </div>
           <div class="agent-card" data-val="mcq">
+            <svg class="agent-mascot" viewBox="0 0 120 120" aria-hidden="true">
+              <defs><radialGradient id="gM" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#C4B5FD"/><stop offset="1" stop-color="#7C3AED"/></radialGradient></defs>
+              <ellipse cx="60" cy="110" rx="26" ry="5" fill="#0F172A" opacity="0.12"/>
+              <path d="M26 60c0-22 15-40 34-40s34 18 34 40c0 20-14 36-34 36S26 80 26 60z" fill="url(#gM)"/>
+              <g class="mascot-eye"><circle cx="47" cy="58" r="9" fill="#fff"/><circle cx="73" cy="58" r="9" fill="#fff"/><circle cx="48" cy="59" r="4.5" fill="#0F172A"/><circle cx="74" cy="59" r="4.5" fill="#0F172A"/></g>
+              <path d="M52 76q8 7 16 0" fill="none" stroke="#0F172A" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="37" cy="72" r="4" fill="#FCA5A5" opacity="0.7"/><circle cx="83" cy="72" r="4" fill="#FCA5A5" opacity="0.7"/>
+              <g class="mascot-prop">
+                <circle cx="60" cy="100" r="11" fill="#fff" stroke="#7C3AED" stroke-width="2.5"/>
+                <path d="M54 100l4.5 4.5L67 95" fill="none" stroke="#7C3AED" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+            </svg>
             <div class="agent-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></div>
             <div><h4>طراح تست کنکور</h4><p>سوالات ۴ گزینه‌ای + پاسخنامه تشریحی</p></div>
             <span class="check-mark">✓</span>
           </div>
           <div class="agent-card" data-val="descriptive">
+            <svg class="agent-mascot" viewBox="0 0 120 120" aria-hidden="true">
+              <defs><radialGradient id="gD" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#93C5FD"/><stop offset="1" stop-color="#2563EB"/></radialGradient></defs>
+              <ellipse cx="60" cy="110" rx="26" ry="5" fill="#0F172A" opacity="0.12"/>
+              <path d="M26 60c0-22 15-40 34-40s34 18 34 40c0 20-14 36-34 36S26 80 26 60z" fill="url(#gD)"/>
+              <g class="mascot-eye"><circle cx="47" cy="58" r="9" fill="#fff"/><circle cx="73" cy="58" r="9" fill="#fff"/><circle cx="48" cy="59" r="4.5" fill="#0F172A"/><circle cx="74" cy="59" r="4.5" fill="#0F172A"/></g>
+              <path d="M52 76q8 7 16 0" fill="none" stroke="#0F172A" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="37" cy="72" r="4" fill="#FCA5A5" opacity="0.7"/><circle cx="83" cy="72" r="4" fill="#FCA5A5" opacity="0.7"/>
+              <g class="mascot-prop">
+                <rect x="40" y="88" width="40" height="20" rx="4" fill="#fff" stroke="#2563EB" stroke-width="2.5"/>
+                <path d="M46 95h22M46 101h14" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
+              </g>
+            </svg>
             <div class="agent-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
             <div><h4>امتحان نهایی تشریحی</h4><p>سوالات استاندارد با بارم‌بندی و پاسخ</p></div>
             <span class="check-mark">✓</span>
