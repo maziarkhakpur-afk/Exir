@@ -516,5 +516,27 @@ input:focus, select:focus, textarea:focus {
   100% { left: 130%; }
 }
 
+/* ===== مرحله ۱۰: باکس لینک Drive در صفحهٔ خوش‌آمد ===== */
+.hero-quick {
+  position: relative; z-index: 1;
+  flex-basis: 100%;
+  background: rgba(255,255,255,0.14);
+  border: 1px solid rgba(255,255,255,0.28);
+  border-radius: 14px;
+  padding: 10px 12px;
+  backdrop-filter: blur(8px);
+}
+.hero-quick-title { font-size: 0.82rem; margin-bottom: 7px; opacity: 0.96; }
+.hero-quick-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: stretch; }
+.hero-quick-row input {
+  flex: 1 1 220px; min-width: 0;
+  border-radius: 10px; padding: 9px 12px;
+  border: 1px solid rgba(255,255,255,0.45);
+  background: rgba(255,255,255,0.96); color: #0F172A;
+  font-family: inherit; font-size: 0.88rem;
+}
+.hero-quick-row input:focus { outline: 2px solid #FDE68A; outline-offset: 1px; }
+.hero-quick-row .btn { white-space: nowrap; }
+
 /* --- تایتل‌های بخش با ایندیکتور --- */
 .section-title, .form-group > label:first-child { text-shadow: 0 1px 0 rgba(255,255,255,0.8); }

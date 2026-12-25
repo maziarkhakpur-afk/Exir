@@ -163,7 +163,47 @@ function resetSourceForm() {
   document.getElementById('src-drive-link').value = '';
   document.getElementById('src-read-range').value = '';
   document.getElementById('upload-file-label').textContent = 'برای انتخاب عکس جزوه یا PDF کلیک کنید';
+  const heroLink = document.getElementById('hero-drive-link');
+  if (heroLink) heroLink.value = '';
 }
+
+// ===== میان‌بر صفحهٔ خوش‌آمد: ورود لینک Drive در همان لحظهٔ باز شدن اپ =====
+document.getElementById('heroLinkBtn').onclick = () => {
+  const link = document.getElementById('hero-drive-link').value.trim();
+  if (!link) return alert('لطفاً لینک فایل Drive را در کادر بالا بچسبان.');
+  document.getElementById('ql-link').value = link;
+  document.getElementById('quickLinkModal').classList.add('show');
+  setTimeout(() => { try { document.getElementById('ql-title').focus(); } catch (e) {} }, 60);
+};
+
+document.getElementById('qlCancelBtn').onclick = () => {
+  document.getElementById('quickLinkModal').classList.remove('show');
+};
+
+document.getElementById('qlSubmitBtn').onclick = () => {
+  const link = document.getElementById('ql-link').value.trim();
+  const title = document.getElementById('ql-title').value.trim();
+  const grade = document.getElementById('ql-grade').value;
+  const topic = document.getElementById('ql-topic').value.trim();
+  const sourceType = document.getElementById('ql-type').value;
+  const readRange = document.getElementById('ql-range').value.trim();
+
+  if (!link) return alert('لینک فایل Drive را وارد کن.');
+  if (!title || !topic) return alert('لطفاً عنوان و نام مبحث را وارد کنید.');
+
+  // انتقال به فرم کتابخانه و اجرای همان مسیر خوانش/پیش‌نمایش
+  document.getElementById('src-drive-link').value = link;
+  document.getElementById('src-title').value = title;
+  document.getElementById('src-grade').value = grade;
+  document.getElementById('src-topic').value = topic;
+  document.getElementById('src-type').value = sourceType;
+  document.getElementById('src-read-range').value = readRange;
+  document.getElementById('src-raw-text').value = '';
+  document.getElementById('src-file').value = '';
+  document.getElementById('quickLinkModal').classList.remove('show');
+  switchTab('library');
+  document.getElementById('uploadSourceBtn').click();
+};
 
 document.getElementById('uploadSourceBtn').onclick = async () => {
   const title = document.getElementById('src-title').value.trim();
@@ -218,7 +258,16 @@ document.getElementById('uploadSourceBtn').onclick = async () => {
     const warn = document.getElementById('ocr-warning');
     if (res.status === 'ocr_failed') {
       warn.style.display = 'block';
-      warn.textContent = '⚠️ ' + (res.message || 'خوانش متن ناموفق بود. متن را دستی بنویسید یا انصراف بدهید.');
+      warn.innerHTML = '';
+      const mainMsg = document.createElement('div');
+      mainMsg.textContent = '⚠️ ' + (res.message || 'خوانش متن ناموفق بود. متن را دستی بنویسید یا انصراف بدهید.');
+      warn.appendChild(mainMsg);
+      if (res.error) {
+        const det = document.createElement('div');
+        det.style.cssText = 'margin-top:6px; font-size:0.76rem; direction:ltr; text-align:left; word-break:break-word; opacity:0.85;';
+        det.textContent = 'جزئیات خطا: ' + String(res.error).slice(0, 500);
+        warn.appendChild(det);
+      }
       ta.placeholder = 'متن استخراج نشد — در صورت تمایل خودتان اینجا بنویسید...';
     } else {
       warn.style.display = 'none';

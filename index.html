@@ -68,6 +68,13 @@
         <span>فایل PDF آماده</span>
       </div>
     </div>
+    <div class="hero-quick">
+      <div class="hero-quick-title">🔗 لینک فایل Drive داری؟ همین‌جا بچسبان تا ایجنت خوانش، متنش را بخواند و به کتابخانه اضافه کند:</div>
+      <div class="hero-quick-row">
+        <input type="url" id="hero-drive-link" dir="ltr" placeholder="https://drive.google.com/file/d/.../view?usp=sharing" />
+        <button class="btn btn-accent" id="heroLinkBtn" type="button">خواندن از لینک</button>
+      </div>
+    </div>
   </div>
 
   <!-- تب ۱: میز کار تولید -->
@@ -381,6 +388,60 @@
     <div class="modal-footer" style="gap:10px;">
       <button class="btn btn-outline" id="ocrCancelBtn" style="flex:1;">انصراف (حذف فایل موقت)</button>
       <button class="btn btn-primary" id="ocrSaveBtn" style="flex:2;">✅ تایید و ذخیره در کتابخانه</button>
+    </div>
+  </div>
+</div>
+
+<!-- مودال افزودن سریع منبع از لینک Drive (از صفحهٔ خوش‌آمد) -->
+<div class="modal" id="quickLinkModal">
+  <div class="modal-content" style="max-width: 560px;">
+    <div class="modal-header">
+      <strong>افزودن منبع از لینک Drive</strong>
+      <button class="btn btn-outline" style="padding:4px 10px;" onclick="document.getElementById('qlCancelBtn').click()">✕</button>
+    </div>
+    <div class="modal-body" style="background:#FFF;">
+      <div class="form-group">
+        <label>لینک فایل Drive</label>
+        <input type="url" id="ql-link" dir="ltr" placeholder="https://drive.google.com/file/d/.../view?usp=sharing" />
+        <div style="font-size:0.78rem; color:var(--muted); margin-top:5px; line-height:1.7;">
+          فایل باید «هر کسی که لینک را دارد» (Anyone with the link) باشد یا برای حساب گوگل معلم هم‌رسانی شده باشد. فایل اصلی هرگز حذف یا جابه‌جا نمی‌شود.
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>عنوان منبع</label>
+          <input type="text" id="ql-title" placeholder="مثلاً: کتاب شیمی دهم فصل ۳" />
+        </div>
+        <div class="form-group">
+          <label>پایه</label>
+          <select id="ql-grade">
+            <option value="پایه دهم">پایه دهم</option>
+            <option value="پایه یازدهم">پایه یازدهم</option>
+            <option value="پایه دوازدهم">پایه دوازدهم</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>مبحث</label>
+          <input type="text" id="ql-topic" list="topics-datalist" placeholder="نام مبحث..." />
+        </div>
+        <div class="form-group">
+          <label>نوع منبع</label>
+          <select id="ql-type">
+            <option value="کتاب درسی / PDF">کتاب درسی / PDF</option>
+            <option value="جزوه دست‌نویس">جزوه دست‌نویس (عکس)</option>
+            <option value="نمونه سوال">نمونه سوال</option>
+            <option value="متن خام">متن خام</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>محدودهٔ خواندن (اختیاری)</label>
+        <input type="text" id="ql-range" placeholder="مثلاً: فقط صفحات ۱۲ تا ۲۰ — یا: فقط فصل اسید و باز" />
+      </div>
+    </div>
+    <div class="modal-footer" style="gap:10px;">
+      <button class="btn btn-outline" id="qlCancelBtn" style="flex:1;">انصراف</button>
+      <button class="btn btn-primary" id="qlSubmitBtn" style="flex:2;">خوانش توسط ایجنت و پیش‌نمایش</button>
     </div>
   </div>
 </div>
