@@ -188,8 +188,8 @@
           </select>
         </div>
         <div class="form-group">
-          <label>عنوان فایل خروجی</label>
-          <input type="text" id="gen-title" placeholder="مثلاً: تست‌های منتخب اسید و باز دوازدهم" />
+          <label>عنوان فایل خروجی (در صورت خالی بودن، خودکار از مبحث + نوع + پایه ساخته می‌شود)</label>
+          <input type="text" id="gen-title" placeholder="مثلاً: استوکیومتری — جزوه جامع — پایه دوازدهم" />
         </div>
       </div>
 
@@ -199,6 +199,10 @@
         <label style="display:flex; align-items:center; gap:8px; margin-top:10px; font-size:0.9rem; cursor:pointer;">
           <input type="checkbox" id="gen-auto-sources" checked style="width:18px; height:18px; accent-color:var(--primary);" />
           جستجوی خودکار منابع مرتبط از کتابخانه (کتاب‌های مرجع مرتبط با مبحث)
+        </label>
+        <label style="display:flex; align-items:center; gap:8px; margin-top:8px; font-size:0.9rem; cursor:pointer;">
+          <input type="checkbox" id="gen-use-core" checked style="width:18px; height:18px; accent-color:var(--primary);" />
+          🎓 استفاده از «دانش پایه ایجنت‌ها» (منابعی که در کتابخانه علامت «دانش پایه» خورده‌اند)
         </label>
       </div>
 
@@ -216,6 +220,15 @@
 
   <!-- تب ۲: کتابخانه من -->
   <section id="tab-library" class="tab-panel">
+    <div class="card knowledge-guide-card">
+      <div class="section-title" style="margin-bottom:10px;">🎓 آموزش ایجنت‌ها و «دانش پایه»</div>
+      <p class="knowledge-guide-text">
+        هر محتوایی که می‌خواهید ایجنت‌ها یاد بگیرند (کتاب درسی، جزوهٔ مرجع، نمونهٔ جزوهٔ پسندیده، استاندارد بارم و…) را همین‌جا آپلود کنید یا لینک Drive بدهید.
+        متن استخراج‌شده در شیت <b>Knowledge</b> ذخیره می‌شود و در تولیدهای بعدی در اختیار ایجنت‌ها قرار می‌گیرد.
+        اگر تیک <b>«دانش پایه ایجنت‌ها»</b> را بزنید، آن منبع در <b>همهٔ</b> تولیدها (برای همهٔ ایجنت‌ها و پایه‌ها) خوانده می‌شود؛ بقیهٔ منابع بر اساس مبحث و پایه به‌صورت خودکار پیدا می‌شوند.
+      </p>
+    </div>
+
     <div class="card">
       <div class="section-title">
         <span class="title-icon">
@@ -282,6 +295,16 @@
         <textarea id="src-raw-text" rows="3" placeholder="اگر فایل ندارید، متن منبع را اینجا بنویسید..."></textarea>
       </div>
 
+      <div class="form-group">
+        <label class="core-check-label">
+          <input type="checkbox" id="src-core-knowledge" class="core-check" />
+          <span>
+            <b>🎓 دانش پایه ایجنت‌ها</b>
+            <small>این منبع در همهٔ تولیدها و برای همهٔ ایجنت‌ها خوانده شود (مثل کتاب درسی، شیوه‌نامهٔ نگارش یا نمونهٔ پسندیده)</small>
+          </span>
+        </label>
+      </div>
+
       <button class="btn btn-primary" id="uploadSourceBtn" style="width: 100%;">خوانش توسط ایجنت و ذخیره در کتابخانه</button>
     </div>
 
@@ -293,19 +316,44 @@
 
   <!-- تب ۳: آرشیو PDF -->
   <section id="tab-archive" class="tab-panel">
-    <div class="card">
-      <div class="section-title">جستجو در آرشیو PDF پایه‌ها</div>
-      <div class="grid-2">
-        <input type="text" id="archive-search" placeholder="جستجو بر اساس عنوان، مبحث یا تگ..." />
-        <select id="archive-grade-filter">
-          <option value="همه">همه پایه‌ها</option>
+    <div class="card archive-toolbar-card">
+      <div class="archive-head">
+        <div class="section-title" style="margin-bottom:0;">🗂 آرشیو هوشمند PDF پایه‌ها</div>
+        <div class="archive-count" id="archive-count"></div>
+      </div>
+      <div class="archive-controls">
+        <div class="archive-search-wrap">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="archive-search" placeholder="جستجو: پایه، مبحث، عنوان، ایجنت، تگ..." />
+        </div>
+        <select id="archive-grade-filter" aria-label="فیلتر پایه">
+          <option value="همه">همهٔ پایه‌ها</option>
           <option value="پایه دهم">پایه دهم</option>
           <option value="پایه یازدهم">پایه یازدهم</option>
           <option value="پایه دوازدهم">پایه دوازدهم</option>
         </select>
+        <select id="archive-topic-filter" aria-label="فیلتر مبحث">
+          <option value="همه">همهٔ مباحث</option>
+        </select>
+        <select id="archive-type-filter" aria-label="فیلتر ایجنت">
+          <option value="همه">همهٔ ایجنت‌ها</option>
+          <option value="handout">📘 جزوه جامع</option>
+          <option value="summary">⚡ خلاصه شب امتحان</option>
+          <option value="mcq">🎯 بانک تست</option>
+          <option value="descriptive">📝 امتحان نهایی</option>
+        </select>
+        <select id="archive-sort" aria-label="مرتب‌سازی">
+          <option value="newest">جدیدترین</option>
+          <option value="oldest">قدیمی‌ترین</option>
+          <option value="title">بر اساس نام</option>
+        </select>
+        <button class="btn btn-outline archive-toggle-all" id="archive-toggle-all" type="button">بستن همه</button>
       </div>
     </div>
-    <div id="archive-items" class="item-list"></div>
+    <div id="archive-items" class="archive-groups"></div>
+    <div class="archive-more-wrap">
+      <button class="btn btn-outline" id="archive-load-more" type="button" style="display:none;">نمایش فایل‌های بیشتر</button>
+    </div>
   </section>
 </main>
 
@@ -343,21 +391,28 @@
 
 <!-- مودال پیش‌نمایش و انتخاب تم گرافیکی -->
 <div class="modal" id="previewModal">
-  <div class="modal-content">
+  <div class="modal-content modal-preview">
     <div class="modal-header">
-      <strong>پیش‌نمایش زنده (فونت B Nazanin)</strong>
-      <div class="chip-group" id="theme-chips">
-        <span class="chip selected" data-theme="theme-exir">آزمایشگاه اکسیر</span>
-        <span class="chip" data-theme="theme-classic">کلاسیک نهایی</span>
-        <span class="chip" data-theme="theme-exam-night">شب امتحان</span>
-        <span class="chip" data-theme="theme-konkur">کنکوری ۲ ستونه</span>
+      <strong>پیش‌نمایش زنده</strong>
+      <div class="preview-header-tools">
+        <div class="reader-tools" aria-label="اندازهٔ متن پیش‌نمایش">
+          <button type="button" class="reader-tool-btn" id="previewFontDown" title="کوچک‌تر کردن فونت">A−</button>
+          <button type="button" class="reader-tool-btn" id="previewFontUp" title="بزرگ‌تر کردن فونت">A+</button>
+        </div>
+        <div class="chip-group" id="theme-chips">
+          <span class="chip selected" data-theme="theme-exir">آزمایشگاه اکسیر</span>
+          <span class="chip" data-theme="theme-classic">کلاسیک نهایی</span>
+          <span class="chip" data-theme="theme-exam-night">شب امتحان</span>
+          <span class="chip" data-theme="theme-konkur">کنکوری ۲ ستونه</span>
+        </div>
       </div>
     </div>
-    <div class="modal-body">
+    <div class="modal-body preview-body">
       <div id="pdf-preview-sheet" class="theme-exir">
         <div class="pdf-header">
+          <div class="pdf-kicker" id="pdf-header-kicker"></div>
           <div><strong id="pdf-header-title"></strong></div>
-          <div id="pdf-header-meta" style="font-size: 11pt; color: #475569;"></div>
+          <div id="pdf-header-meta" class="pdf-meta"></div>
         </div>
         <div id="pdf-body-content" class="pdf-body"></div>
       </div>
@@ -369,21 +424,27 @@
   </div>
 </div>
 
-<!-- مودال تنظیمات اتصال -->
 <!-- پیش‌نمایش متن OCR قبل از ذخیره در کتابخانه -->
 <div class="modal" id="ocrPreviewModal">
-  <div class="modal-content" style="max-width: 680px;">
+  <div class="modal-content modal-reader">
     <div class="modal-header">
-      <h3>پیش‌نمایش متن استخراج‌شده</h3>
-      <button class="btn btn-outline" style="padding:4px 10px;" onclick="document.getElementById('ocrCancelBtn').click()">✕</button>
+      <h3>📖 پیش‌نمایش متن استخراج‌شده</h3>
+      <div class="reader-tools">
+        <button type="button" class="reader-tool-btn" id="ocrFontDown" title="کوچک‌تر کردن فونت">A−</button>
+        <button type="button" class="reader-tool-btn" id="ocrFontUp" title="بزرگ‌تر کردن فونت">A+</button>
+        <button class="btn btn-outline" style="padding:4px 10px;" onclick="document.getElementById('ocrCancelBtn').click()">✕</button>
+      </div>
     </div>
-    <div class="modal-body">
-      <div id="ocr-warning" style="display:none; background:#FEF3C7; color:#92400E; border:1px solid #FCD34D; border-radius:10px; padding:10px 14px; margin-bottom:12px; font-size:0.9rem;"></div>
-      <p style="font-size:0.9rem; color:var(--muted); margin-bottom:8px;">
-        متن زیر توسط ایجنت خوانش از فایل یا لینک Drive شما استخراج شده است. قبل از ذخیره در کتابخانه بررسی و در صورت نیاز ویرایش کنید.
+    <div class="modal-body reader-body">
+      <div id="ocr-warning" style="display:none; background:#FEF3C7; color:#92400E; border:1px solid #FCD34D; border-radius:12px; padding:10px 14px; margin-bottom:10px; font-size:0.86rem; flex-shrink:0;"></div>
+      <p class="reader-hint">
+        متن زیر توسط ایجنت خوانش از فایل یا لینک Drive شما استخراج شده است. قبل از ذخیره در کتابخانه، آن را با خیال راحت بخوانید و در صورت نیاز ویرایش کنید.
       </p>
-      <textarea id="ocr-preview-text" dir="auto" style="width:100%; min-height:260px; padding:12px; border:1px solid var(--border); border-radius:10px; font-family:inherit; font-size:0.95rem; line-height:1.9; resize:vertical;"></textarea>
-      <div id="ocr-char-count" style="font-size:0.8rem; color:var(--muted); margin-top:6px;"></div>
+      <textarea id="ocr-preview-text" class="reader-textarea" dir="auto" spellcheck="false" placeholder="متن استخراج‌شده اینجا نمایش داده می‌شود..."></textarea>
+      <div class="reader-foot">
+        <span id="ocr-char-count"></span>
+        <span>می‌توانید متن را مستقیم در همین کادر ویرایش کنید</span>
+      </div>
     </div>
     <div class="modal-footer" style="gap:10px;">
       <button class="btn btn-outline" id="ocrCancelBtn" style="flex:1;">انصراف (حذف فایل موقت)</button>
@@ -437,6 +498,15 @@
       <div class="form-group">
         <label>محدودهٔ خواندن (اختیاری)</label>
         <input type="text" id="ql-range" placeholder="مثلاً: فقط صفحات ۱۲ تا ۲۰ — یا: فقط فصل اسید و باز" />
+      </div>
+      <div class="form-group">
+        <label class="core-check-label">
+          <input type="checkbox" id="ql-core-knowledge" class="core-check" />
+          <span>
+            <b>🎓 دانش پایه ایجنت‌ها</b>
+            <small>در همهٔ تولیدها و برای همهٔ ایجنت‌ها خوانده شود</small>
+          </span>
+        </label>
       </div>
     </div>
     <div class="modal-footer" style="gap:10px;">
